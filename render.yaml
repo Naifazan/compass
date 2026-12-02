@@ -1,0 +1,37 @@
+# Render Blueprint for GrantCompass.
+#
+# Deploy: Render Dashboard -> New -> Blueprint -> pick the repo containing this file.
+# The service runs against the existing Supabase database, so the accounts, profiles,
+# applications and pipeline already saved there carry over unchanged. Render creates no
+# database of its own.
+#
+# Render prompts once for the four connection values that cannot live in this file:
+# SQL_HOST, SQL_USER, SQL_PASSWORD and SQL_DB_NAME (copy them from Supabase -> Project
+# Settings -> Database, or from .env). The port defaults to PostgreSQL's 5432 and SSL is
+# hardcoded below because Supabase requires TLS on external connections.
+#
+# The container entrypoint then applies db/schema.sql and seeds anything missing before
+# the server starts; both steps are idempotent, so existing rows are left untouched.
+services:
+  - type: web
+    name: grantcompass
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    # Unauthenticated route that answers 200 as soon as the port is open, so schema and
+    # seed work on first boot cannot fail the deploy (Render allows 15 minutes).
+    healthCheckPath: /api/secrets/status
+    envVars:
+      - key: SQL_HOST
+        sync: false
+      - key: SQL_USER
+        sync: false
+      - key: SQL_PASSWORD
+        sync: false
+      - key: SQL_DB_NAME
+        sync: false
+      # Supabase only accepts TLS on its external connections, and the pooler host in
+      # SQL_HOST is external from Render's point of view. src/db/index.ts pairs this with
+      # rejectUnauthorized: false, which is required for Supabase's certificate chain.
+      - key: SQL_SSL
+        value: "true"

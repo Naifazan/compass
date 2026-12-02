@@ -1,0 +1,8 @@
+{
+  "name": "GrantCompass",
+  "description": "NGO Grant Discovery, Organization Readiness Profile, and AI Proposal & MEAL Application Workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
